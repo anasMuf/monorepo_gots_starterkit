@@ -9,6 +9,7 @@ pnpm-debug.log*
 
 # Next / Vite / TanStack
 .tanstack
+.nx
 .nitro
 .output
 .vinxi
