@@ -39,6 +39,8 @@ docs/
 ├── README.md                       # ← Kamu di sini
 ├── issue/
 │   └── README.md                   # Template penulisan issue
+├── ui-libraries.md                 # Panduan Mantine vs HeroUI
+├── workflow.md                     # Workflow Git, PR, dan deploy (develop/main)
 ├── <nama-fitur>/
 │   ├── prd.md                      # 1. Product Requirements Document
 │   ├── ux-flow.md                  # 2a. User Flow & Sitemap
