@@ -258,6 +258,8 @@ http://localhost:8080/swagger/index.html
 | `pnpm --filter platform build`    | Build frontend untuk production        |
 | `pnpm --filter platform lint`     | Jalankan Biome linter                  |
 | `pnpm --filter platform format`   | Format kode dengan Biome               |
+| `pnpm --filter platform storybook`| Storybook (port 6006)                  |
+| `pnpm --filter platform test`     | Story test di Chromium (jalankan `pnpm --filter platform exec playwright install chromium` sekali) |
 | `pnpm --filter platform generate:api` | Generate API hooks dari Swagger    |
 
 ---
