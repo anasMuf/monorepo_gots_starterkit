@@ -1,3 +1,16 @@
+FROM node:22-alpine AS dev
+
+RUN npm install -g pnpm@12.21.0
+
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/platform/package.json apps/platform/package.json
+RUN pnpm install --frozen-lockfile --filter platform
+
+EXPOSE 3000
+CMD ["pnpm", "--filter", "platform", "exec", "vite", "dev", "--port", "3000", "--host", "0.0.0.0"]
+
 FROM node:22-alpine AS build
 
 RUN npm install -g pnpm@12.21.0

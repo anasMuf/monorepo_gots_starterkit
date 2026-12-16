@@ -139,27 +139,51 @@ pnpm build
 
 ## Docker
 
-Jalankan seluruh stack (PostgreSQL, API, dan Platform) dengan Docker Compose:
+### Development (hot reload)
+
+Menjalankan PostgreSQL, API (Air), dan Platform (Vite dev server) dengan source ter-mount dari host:
 
 ```bash
-docker compose up --build
+pnpm docker:dev
+# atau
+docker compose -f docker-compose.dev.yml up --build
 ```
 
 Setelah jalan:
 
-- Platform: http://localhost:3000
-- API: http://localhost:8080
+- Platform: http://localhost:3000 (hot reload)
+- API: http://localhost:8080 (hot reload via Air)
 - Swagger: http://localhost:8080/swagger/index.html
-- PostgreSQL: `localhost:5433` (user/password/database dari `.env`, default `postgres`/`postgres`/`myapp_db`)
+- PostgreSQL: `localhost:5433` (project `monorepo_gots_starterkit_dev`, volume terpisah)
+
+Port dev bisa diubah lewat `DEV_PLATFORM_PORT`, `DEV_API_PORT`, dan `DOCKER_DB_PORT` jika bentrok dengan stack produksi atau service lokal.
+
+Jika dependency berubah (`package.json`/`go.mod`), rebuild image dan reset volume module:
+
+```bash
+docker compose -f docker-compose.dev.yml down -v
+docker compose -f docker-compose.dev.yml up --build
+```
+
+### Production-style
+
+```bash
+pnpm docker:up
+# atau
+docker compose up --build
+```
+
+Platform disajikan sebagai file statis oleh nginx, API sebagai binary hasil build.
 
 Perintah lain:
 
 ```bash
-docker compose down       # hentikan stack
-docker compose down -v    # hentikan stack dan hapus volume database
+docker compose down                                                    # hentikan stack produksi
+docker compose -f docker-compose.dev.yml down                          # hentikan stack dev
+docker compose -f docker-compose.dev.yml down -v                       # dev: hapus volume (DB + module cache)
 ```
 
-`VITE_API_URL` untuk platform dapat di-override lewat `.env` saat build image. Port host database dapat diubah dengan `DOCKER_DB_PORT`.
+`VITE_API_URL` untuk platform dapat di-override lewat `.env` saat build/run. Port host database dapat diubah dengan `DOCKER_DB_PORT`.
 
 ---
 
