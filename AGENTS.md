@@ -62,6 +62,18 @@ Dari `apps/platform`:
   Butuh Chrome terpasang. Agent lain: daftarkan server yang sama
   (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`) di konfigurasi MCP-nya.
 
+## Git & Workflow
+
+- Branch `main` = production, `develop` = staging. Kerjakan perubahan di branch
+  sesuai jenisnya dari `develop`: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`,
+  `docs/<slug>`, `refactor/<slug>`, `test/<slug>`; `hotfix/<slug>` dari `main`.
+- Jangan commit atau push tanpa instruksi eksplisit dari user.
+- Saat diminta push: push branch pengerjaan lalu buka PR ke `develop`
+  (`gh pr create --base develop`). Jangan push/merge langsung ke `develop` atau `main`.
+- Hirarki PR: branch pengerjaan → `develop` → `main`. PR `develop` → `main` hanya
+  untuk rilis yang sudah lolos staging; `main` hanya menerima `develop` atau `hotfix/*`.
+- Panduan lengkap (alur commit, PR, staging/production deploy, rollback): `docs/workflow.md`.
+
 ## Docker & CI
 
 - Stage `dev` ada di kedua Dockerfile (`apps/api/Dockerfile`, `apps/platform/Dockerfile`); target default tetap stage runtime produksi.
