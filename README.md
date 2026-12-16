@@ -288,6 +288,21 @@ Catatan stack dev (`docker-compose.dev.yml`):
 
 ---
 
+## Workflow Git & Deploy
+
+Branch `main` untuk **production** dan `develop` untuk **staging**. Pengerjaan fitur/perbaikan dilakukan di branch `feat/<slug>`, `fix/<slug>`, `chore/<slug>`, `docs/<slug>`, `refactor/<slug>`, atau `test/<slug>` dari `develop` (darurat: `hotfix/<slug>` dari `main`). Hirarki PR:
+
+```
+feat/<slug>  fix/<slug>  chore/<slug>  ...  →  develop (staging)  →  main (production)
+```
+
+- Commit dan push menunggu instruksi; setiap push disertai PR ke `develop`.
+- Merge ke `develop` → deploy staging. Setelah staging lolos, PR `develop` → `main` → deploy production (tag rilis).
+- Jangan push/merge langsung ke `develop` atau `main`.
+- Detail lengkap (konvensi commit, hotfix, langkah deploy/rollback, setup branch & protection): [`docs/workflow.md`](docs/workflow.md).
+
+---
+
 ## Project Architecture
 
 ### Backend — Clean Architecture
