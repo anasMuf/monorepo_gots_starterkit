@@ -1,11 +1,11 @@
+import { Button } from "@ui";
 import preview from "../../../.storybook/preview";
 import { longText } from "../../mocks/long-text";
 import { expectNoOverflow } from "../../test/expect-no-overflow";
-import { Label } from "./Label";
 
 const meta = preview.meta({
-	component: Label,
-	args: { children: "Email address" },
+	component: Button,
+	args: { children: "Sign in" },
 	decorators: [
 		(Story) => (
 			<div className="w-80">
@@ -15,8 +15,11 @@ const meta = preview.meta({
 	],
 });
 
-export const Default = meta.story();
+export const Primary = meta.story();
+export const Secondary = meta.story({ args: { variant: "secondary" } });
+export const Danger = meta.story({ args: { variant: "danger" } });
+export const Disabled = meta.story({ args: { disabled: true } });
 export const LongLabel = meta.story({
-	args: { children: longText.title },
+	args: { children: longText.buttonLabel },
 	play: ({ canvasElement }) => expectNoOverflow(canvasElement),
 });

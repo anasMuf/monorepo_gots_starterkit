@@ -1,8 +1,8 @@
+import { Button, ToastProvider, useToast } from "@ui";
+import { screen } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { longText } from "../../mocks/long-text";
 import { expectNoOverflow } from "../../test/expect-no-overflow";
-import { Button } from "../atoms/Button";
-import { ToastProvider, useToast } from "./Toast";
 
 function Demo({ title, message }: { title: string; message: string }) {
 	const { addToast } = useToast();
@@ -20,7 +20,9 @@ const meta = preview.meta({
 	decorators: [
 		(Story) => (
 			<ToastProvider>
-				<Story />
+				<div className="flex min-h-96 items-center justify-center">
+					<Story />
+				</div>
 			</ToastProvider>
 		),
 	],
@@ -29,14 +31,14 @@ const meta = preview.meta({
 export const Default = meta.story({
 	play: async ({ canvas, userEvent }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Show toast" }));
-		await canvas.findByText("You have signed in.");
+		await screen.findByText("You have signed in.");
 	},
 });
 export const LongContent = meta.story({
 	args: { title: longText.title, message: longText.link },
 	play: async ({ canvas, canvasElement, userEvent }) => {
 		await userEvent.click(canvas.getByRole("button", { name: "Show toast" }));
-		await canvas.findByText(longText.link);
-		await expectNoOverflow(canvasElement);
+		await screen.findByText(longText.link);
+		await expectNoOverflow(canvasElement.ownerDocument.body);
 	},
 });

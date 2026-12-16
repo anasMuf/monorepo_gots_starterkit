@@ -11,6 +11,12 @@ permissions:
 jobs:
   platform:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [mantine, heroui]
+    env:
+      UI_LIBRARY: ${{ matrix.ui }}
     defaults:
       run:
         working-directory: apps/platform

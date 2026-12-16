@@ -1,0 +1,23 @@
+/* Urutan layer harus dideklarasikan sebelum Tailwind & CSS Mantine dimuat. */
+@layer theme, base, mantine, components, utilities;
+
+@import "tailwindcss";
+
+@theme {
+	--font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+	html,
+	body,
+	#app {
+		min-height: 100%;
+	}
+
+	body {
+		margin: 0;
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+}

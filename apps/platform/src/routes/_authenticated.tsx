@@ -4,9 +4,8 @@ import {
 	redirect,
 	useNavigate,
 } from "@tanstack/react-router";
+import { Button, ConfirmDialog } from "@ui";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "../components/atoms/Button";
-import { ConfirmDialog } from "../components/molecules/ConfirmDialog";
 import { hasToken, useAuth } from "../features/auth/AuthContext";
 
 export const Route = createFileRoute("/_authenticated")({

@@ -17,7 +17,8 @@
 			"!**/src/api/endpoints",
 			"!**/src/api/model",
 			"!**/src/routeTree.gen.ts",
-			"!**/src/styles.css"
+			"!**/storybook-static",
+			"!**/dist"
 		]
 	},
 	"formatter": {
@@ -34,6 +35,11 @@
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "double"
+		}
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
 		}
 	}
 }

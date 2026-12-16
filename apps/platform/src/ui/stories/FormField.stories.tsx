@@ -1,8 +1,8 @@
+import { FormField } from "@ui";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { longText } from "../../mocks/long-text";
 import { expectNoOverflow } from "../../test/expect-no-overflow";
-import { FormField } from "./FormField";
 
 const meta = preview.meta({
 	component: FormField,
@@ -19,10 +19,11 @@ const meta = preview.meta({
 export const Default = meta.story();
 export const Password = meta.story({
 	args: { id: "password", label: "Password", type: "password" },
-	play: async ({ canvas, userEvent }) => {
+	play: async ({ canvas, canvasElement, userEvent }) => {
 		const input = canvas.getByLabelText("Password");
-		await userEvent.click(canvas.getByRole("button", { name: "Show" }));
+		await userEvent.click(canvas.getByRole("button", { name: /password/i }));
 		await expect(input).toHaveAttribute("type", "text");
+		await expectNoOverflow(canvasElement);
 	},
 });
 export const LongLabel = meta.story({

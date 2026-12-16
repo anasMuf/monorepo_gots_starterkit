@@ -1,9 +1,16 @@
+import { Input } from "@ui";
 import preview from "../../../.storybook/preview";
-import { Input } from "./Input";
 
 const meta = preview.meta({
 	component: Input,
 	args: { "aria-label": "Email address", placeholder: "you@example.com" },
+	decorators: [
+		(Story) => (
+			<div className="w-80">
+				<Story />
+			</div>
+		),
+	],
 });
 
 export const Default = meta.story();

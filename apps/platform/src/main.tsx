@@ -1,7 +1,8 @@
+import "@ui/styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { ToastProvider, UiProvider } from "@ui";
 import ReactDOM from "react-dom/client";
-import { ToastProvider } from "./components/molecules/Toast";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import { routeTree } from "./routeTree.gen";
 
@@ -37,11 +38,13 @@ if (!rootElement.innerHTML) {
 	const root = ReactDOM.createRoot(rootElement);
 	root.render(
 		<QueryClientProvider client={queryClient}>
-			<ToastProvider>
-				<AuthProvider>
-					<InnerApp />
-				</AuthProvider>
-			</ToastProvider>
+			<UiProvider>
+				<ToastProvider>
+					<AuthProvider>
+						<InnerApp />
+					</AuthProvider>
+				</ToastProvider>
+			</UiProvider>
 		</QueryClientProvider>,
 	);
 }

@@ -6,7 +6,7 @@ WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/platform/package.json apps/platform/package.json
-RUN pnpm install --frozen-lockfile --filter platform
+RUN pnpm install --frozen-lockfile --filter platform --store-dir /repo/node_modules/.pnpm-store
 
 EXPOSE 3000
 CMD ["pnpm", "--filter", "platform", "exec", "vite", "dev", "--port", "3000", "--host", "0.0.0.0"]
@@ -24,7 +24,9 @@ RUN pnpm install --frozen-lockfile --filter platform
 COPY apps/platform apps/platform
 
 ARG VITE_API_URL=http://localhost:8080/api
+ARG UI_LIBRARY=mantine
 ENV VITE_API_URL=$VITE_API_URL
+ENV UI_LIBRARY=$UI_LIBRARY
 
 RUN pnpm --filter platform build
 

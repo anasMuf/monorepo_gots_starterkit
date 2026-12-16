@@ -23,6 +23,7 @@ Dokumentasi ini digunakan dalam konteks **GOTS Monorepo Starter Kit** dengan tec
 |----------|-----------------------------------------------------------------------|
 | Backend  | Go 1.25, Echo v4, GORM, PostgreSQL, JWT Auth, Swagger (swag), Air    |
 | Frontend | React 19, TanStack Router (file-based), TanStack Query, Tailwind v4  |
+| UI       | Mantine 9 (default) atau HeroUI 3 via adapter `src/ui` + env `UI_LIBRARY` |
 | Testing  | Storybook 11, Vitest 4 (browser mode), Playwright Chromium, addon-a11y|
 | Tooling  | Vite 8, Biome (linter/formatter), Orval (API codegen), Nx, pnpm      |
 | Delivery | Docker Compose (dev & production-style), GitHub Actions CI           |
@@ -226,10 +227,8 @@ flowchart TD
 #### Aturan
 
 - Harus mengacu pada halaman dan flow yang sudah didefinisikan di UX Flow
-- Gunakan komponen yang sudah tersedia di `src/components/` (Atomic Design)
-- Komponen yang tersedia saat ini:
-  - **Atoms**: `Alert`, `Button`, `Input`, `Label`
-  - **Molecules**: `ConfirmDialog`, `FormField`, `Toast`
+- Gunakan komponen netral yang tersedia lewat alias `@ui` (adapter Mantine/HeroUI)
+- Komponen yang tersedia saat ini: `Alert`, `Button`, `ConfirmDialog`, `FormField`, `Input`, `Label`, `Toast` (`ToastProvider`, `useToast`)
 - Sertakan responsive behavior (desktop vs mobile)
 
 #### Cara Generate
@@ -633,6 +632,7 @@ Response `201 Created`:
 |----------------|---------------------------------------------------------------|
 | **Backend**    | Go 1.25 · Echo v4 · GORM · PostgreSQL · JWT · Swagger · Air  |
 | **Frontend**   | React 19 · TanStack Router · TanStack Query · Vite 8         |
+| **UI Library** | Mantine 9 (default) · HeroUI 3 (dipilih via `UI_LIBRARY`)     |
 | **Styling**    | Tailwind CSS v4 · Lucide React                                |
 | **Testing**    | Storybook 11 · Vitest 4 · Playwright Chromium · addon-a11y    |
 | **Linting**    | Biome (format + lint)                                         |

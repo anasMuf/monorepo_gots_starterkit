@@ -49,6 +49,11 @@ services:
       target: dev
     environment:
       VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api}
+      UI_LIBRARY: ${UI_LIBRARY:-mantine}
+    command:
+      - sh
+      - -c
+      - pnpm install --frozen-lockfile --filter platform --store-dir /repo/node_modules/.pnpm-store && pnpm --filter platform exec vite dev --port 3000 --host 0.0.0.0
     volumes:
       - .:/repo
       - root_node_modules:/repo/node_modules

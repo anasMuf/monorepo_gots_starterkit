@@ -1,12 +1,10 @@
+import { Button, FormField, useToast } from "@ui";
 import { useState } from "react";
 import {
 	type postUsersRegisterResponse,
 	usePostUsersRegister,
 } from "../../../api/endpoints/users/users";
 import { ApiError } from "../../../api/mutator/custom-instance";
-import { Button } from "../../../components/atoms/Button";
-import { FormField } from "../../../components/molecules/FormField";
-import { useToast } from "../../../components/molecules/Toast";
 
 export function RegisterForm({ onSuccess }: { onSuccess: () => void }) {
 	const { addToast } = useToast();

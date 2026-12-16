@@ -1,8 +1,8 @@
-import { expect, fn } from "storybook/test";
+import { ConfirmDialog } from "@ui";
+import { expect, fn, screen } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { longText } from "../../mocks/long-text";
 import { expectNoOverflow } from "../../test/expect-no-overflow";
-import { ConfirmDialog } from "./ConfirmDialog";
 
 const meta = preview.meta({
 	component: ConfirmDialog,
@@ -29,5 +29,8 @@ export const LongContent = meta.story({
 		description: longText.link,
 		confirmLabel: longText.buttonLabel,
 	},
-	play: ({ canvasElement }) => expectNoOverflow(canvasElement),
+	play: async () => {
+		const dialog = await screen.findByRole("dialog");
+		await expectNoOverflow(dialog);
+	},
 });

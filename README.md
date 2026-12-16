@@ -59,6 +59,7 @@ monorepo_gots_starterkit/
 | API Codegen    | [Orval](https://orval.dev/) (from Swagger → React Query hooks)    |
 | Component Docs | [Storybook 11](https://storybook.js.org/)                          |
 | Testing        | [Vitest 4](https://vitest.dev/) (Storybook browser tests) + Playwright Chromium |
+| UI Library     | [Mantine 9](https://mantine.dev/) (default) atau [HeroUI 3](https://heroui.com/), dipilih via `UI_LIBRARY` lewat adapter netral |
 
 ### Monorepo Tooling
 
@@ -160,13 +161,33 @@ pnpm build
 
 ---
 
+## UI Library (Mantine / HeroUI)
+
+Starter mendukung dua UI library lewat adapter netral di `apps/platform/src/ui`. Default-nya **Mantine**; pilih HeroUI dengan mengganti env:
+
+```bash
+# di .env root atau prefix command
+UI_LIBRARY=heroui
+
+pnpm dev:mantine        # atau pnpm dev:heroui (root)
+pnpm --filter platform dev:mantine
+pnpm --filter platform dev:heroui
+```
+
+- Hanya library terpilih yang masuk bundle (alias `@ui` di `vite.config.ts`).
+- Kode fitur tidak berubah; semua komponen diimpor langsung dari `@ui`.
+- Panduan lengkap, perbandingan, cara menambah komponen, dan troubleshooting ada di [docs/ui-libraries.md](docs/ui-libraries.md).
+
+---
+
 ## Testing & Storybook
 
 Platform memakai **Storybook 11 + Vitest browser mode (Playwright Chromium)**: setiap file `*.stories.tsx` sekaligus menjadi test.
 
 ```bash
 # Dari apps/platform
-pnpm test                 # story test di Chromium
+pnpm test                 # story test di Chromium (library sesuai UI_LIBRARY)
+pnpm test:ui              # story test untuk Mantine dan HeroUI sekaligus
 pnpm check                # Biome lint + format check
 pnpm exec tsc --noEmit   # typecheck
 pnpm build-storybook      # build Storybook statis
@@ -174,11 +195,11 @@ pnpm build-storybook      # build Storybook statis
 
 Konvensi story (dipakai agent dan manusia):
 
-- Setiap komponen UI punya `*.stories.tsx` di sebelahnya, satu story per state penting.
+- Story netral berada di `src/ui/stories/*.stories.tsx` (import dari `@ui`), satu story per state penting.
 - Komponen berteks wajib punya story teks panjang memakai `src/mocks/long-text.ts` di lebar sempit, dengan `expectNoOverflow` dari `src/test/expect-no-overflow.ts`.
 - Pelanggaran aksesibilitas (`@storybook/addon-a11y`) menggagalkan test — perbaiki komponennya, jangan mematikan aturan.
 
-CI (`.github/workflows/ci.yml`) menjalankan install, `check`, `tsc --noEmit`, install Chromium, `test`, `build`, dan `build-storybook`.
+CI (`.github/workflows/ci.yml`) menjalankan matrix `mantine` dan `heroui`: install, `check`, `tsc --noEmit`, install Chromium, `test`, `build`, dan `build-storybook`.
 
 ---
 
@@ -211,9 +232,11 @@ Menjalankan PostgreSQL, API (Air), dan Platform (Vite dev server) dengan source 
 
 ```bash
 pnpm docker:dev
-# atau
+# atau pilih UI library
 docker compose -f docker-compose.dev.yml up --build
 ```
+
+UI library untuk container platform mengikuti env `UI_LIBRARY` (default `mantine`), mis. `UI_LIBRARY=heroui pnpm docker:dev` atau `pnpm docker:dev:heroui`.
 
 Setelah jalan:
 
@@ -224,7 +247,13 @@ Setelah jalan:
 
 Port dev bisa diubah lewat `DEV_PLATFORM_PORT`, `DEV_API_PORT`, dan `DOCKER_DB_PORT` jika bentrok dengan stack produksi atau service lokal.
 
-Jika dependency berubah (`package.json`/`go.mod`), rebuild image dan reset volume module:
+Container `platform` dev otomatis menjalankan `pnpm install --frozen-lockfile` saat start (store pnpm disimpan di dalam volume `node_modules`), jadi perubahan dependency ikut tersinkron setelah rebuild:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build platform
+```
+
+Jika volume module terlanjur rusak/korup, reset volume dev (DB dev juga ikut terhapus):
 
 ```bash
 docker compose -f docker-compose.dev.yml down -v
@@ -249,7 +278,7 @@ docker compose -f docker-compose.dev.yml down                          # hentika
 docker compose -f docker-compose.dev.yml down -v                       # dev: hapus volume (DB + module cache)
 ```
 
-`VITE_API_URL` untuk platform dapat di-override lewat `.env` saat build/run. Port host database dapat diubah dengan `DOCKER_DB_PORT`.
+`VITE_API_URL` dan `UI_LIBRARY` untuk platform dapat di-override lewat `.env`/environment saat build/run. Port host database dapat diubah dengan `DOCKER_DB_PORT`.
 
 Catatan stack dev (`docker-compose.dev.yml`):
 
@@ -314,16 +343,11 @@ apps/platform/src/
 │   ├── _authenticated.tsx     ← Auth layout guard
 │   └── _authenticated/
 │       └── index.tsx          ← Dashboard (protected)
-├── components/
-│   ├── atoms/                 ← Atomic components
-│   │   ├── Alert.tsx
-│   │   ├── Button.tsx
-│   │   ├── Input.tsx
-│   │   └── Label.tsx
-│   └── molecules/             ← Composite components
-│       ├── ConfirmDialog.tsx
-│       ├── FormField.tsx
-│       └── Toast.tsx
+├── ui/                        ← Adapter UI library (dipilih via UI_LIBRARY)
+│   ├── types.ts               ← Kontrak props netral
+│   ├── mantine/               ← Implementasi Mantine resmi + provider + styles.css
+│   ├── heroui/                ← Implementasi HeroUI resmi + styles.css
+│   └── stories/               ← Story netral untuk kedua library
 ├── features/
 │   ├── auth/
 │   │   ├── AuthContext.tsx     ← Auth state management
@@ -334,7 +358,6 @@ apps/platform/src/
 │   └── long-text.ts           ← Teks panjang untuk story anti-overflow
 ├── test/
 │   └── expect-no-overflow.ts  ← Helper assertion overflow di story
-├── *.stories.tsx              ← Story + browser test di sebelah tiap komponen
 └── api/
     ├── endpoints/             ← Auto-generated API hooks (Orval)
     ├── model/                 ← Auto-generated API types (Orval)
@@ -345,7 +368,7 @@ apps/platform/src/
 ```
 apps/platform/.storybook/
 ├── main.ts             ← Konfigurasi Storybook
-└── preview.ts          ← Decorator/preview + test add-on
+└── preview.tsx         ← Decorator UiProvider + a11y + import @ui/styles.css
 ```
 
 ---
@@ -375,8 +398,11 @@ http://localhost:8080/swagger/index.html
 | Command             | Deskripsi                                                    |
 |---------------------|--------------------------------------------------------------|
 | `pnpm dev`          | Jalankan semua apps dalam mode development                   |
+| `pnpm dev:mantine`  | Jalankan semua apps dengan UI library Mantine                |
+| `pnpm dev:heroui`   | Jalankan semua apps dengan UI library HeroUI                 |
 | `pnpm build`        | Build semua apps untuk production                            |
 | `pnpm docker:dev`   | Jalankan stack dev (DB + API + Platform) dengan hot reload   |
+| `pnpm docker:dev:mantine` / `docker:dev:heroui` | Stack dev dengan UI library terpilih |
 | `pnpm docker:up`    | Jalankan stack production-style di background                |
 | `pnpm docker:down`  | Hentikan stack production-style                              |
 
@@ -397,9 +423,13 @@ http://localhost:8080/swagger/index.html
 | `pnpm --filter platform build`    | Build frontend untuk production        |
 | `pnpm --filter platform lint`     | Jalankan Biome linter                  |
 | `pnpm --filter platform format`   | Format kode dengan Biome               |
+| `pnpm --filter platform dev:mantine` / `dev:heroui` | Dev server dengan UI library terpilih |
 | `pnpm --filter platform storybook`| Storybook (port 6006)                  |
+| `pnpm --filter platform storybook:mantine` / `storybook:heroui` | Storybook dengan UI library terpilih |
 | `pnpm --filter platform build-storybook` | Build Storybook statis           |
 | `pnpm --filter platform test`     | Story test di Chromium (jalankan `pnpm --filter platform exec playwright install chromium` sekali) |
+| `pnpm --filter platform test:ui`  | Story test untuk Mantine dan HeroUI    |
+| `pnpm --filter platform build:mantine` / `build:heroui` | Build produksi per UI library |
 | `pnpm --filter platform check`    | Biome check (lint + format)             |
 | `pnpm --filter platform generate:api` | Generate API hooks dari Swagger    |
 
@@ -436,6 +466,7 @@ Output akan di-generate ke:
 | `DB_PORT`        | API      | PostgreSQL port                    | `5432`                |
 | `SSL_MODE`       | API      | PostgreSQL SSL mode                | `disable`             |
 | `VITE_API_URL`   | Platform | Base URL API untuk frontend        | `http://localhost:8080/api` |
+| `UI_LIBRARY`     | Platform | UI library yang dipakai (`mantine` / `heroui`) | `mantine`             |
 
 > File `.env` diletakkan di **root project** dan dibaca oleh kedua apps.
 
@@ -456,6 +487,7 @@ Lihat [docs/README.md](docs/README.md) untuk panduan lengkap workflow dokumentas
 
 Panduan lain:
 
+- [docs/ui-libraries.md](docs/ui-libraries.md) — panduan memilih & memakai Mantine vs HeroUI serta menambah komponen adapter.
 - [AGENTS.md](AGENTS.md) — aturan dan perintah untuk coding agent.
 - [apps/platform/README.md](apps/platform/README.md) — panduan khusus frontend (testing, Storybook, struktur).
 - `.agents/skills/modern-web-guidance` — skill panduan best-practice web modern.
