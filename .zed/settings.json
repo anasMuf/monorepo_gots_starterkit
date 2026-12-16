@@ -1,0 +1,16 @@
+{
+	"context_servers": {
+		"chrome-devtools": {
+			"command": {
+				"path": "npx",
+				"args": [
+					"-y",
+					"chrome-devtools-mcp@latest",
+					"--no-usage-statistics"
+				],
+				"env": {}
+			},
+			"settings": {}
+		}
+	}
+}

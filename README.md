@@ -14,9 +14,16 @@ monorepo_gots_starterkit/
 │   ├── api/           ← Go REST API (Echo + GORM + PostgreSQL)
 │   └── platform/      ← React SPA (TanStack Router + Vite + Tailwind v4)
 ├── docs/              ← Dokumentasi pengembangan produk
+├── docker-compose.yml         ← Stack production-style (DB + API + Platform)
+├── docker-compose.dev.yml     ← Stack development (hot reload)
+├── .github/workflows/ci.yml   ← CI: check, typecheck, story test, build
+├── .agents/ / .claude/        ← Skill agent (Modern Web Guidance)
+├── .mcp.json                  ← Konfigurasi Chrome DevTools MCP (Claude Code)
+├── .zed/settings.json         ← Konfigurasi Chrome DevTools MCP (Zed)
 ├── nx.json            ← Nx build orchestrator config
 ├── pnpm-workspace.yaml
 ├── package.json
+├── AGENTS.md          ← Panduan untuk coding agent
 └── .env               ← Shared environment variables
 ```
 
@@ -50,13 +57,17 @@ monorepo_gots_starterkit/
 | Icons          | [Lucide React](https://lucide.dev/)                                |
 | Linter         | [Biome](https://biomejs.dev/)                                      |
 | API Codegen    | [Orval](https://orval.dev/) (from Swagger → React Query hooks)    |
+| Component Docs | [Storybook 11](https://storybook.js.org/)                          |
+| Testing        | [Vitest 4](https://vitest.dev/) (Storybook browser tests) + Playwright Chromium |
 
 ### Monorepo Tooling
 
-| Kategori       | Teknologi                                                          |
-|----------------|--------------------------------------------------------------------|
-| Package Manager| [pnpm](https://pnpm.io/) (workspaces)                             |
-| Build System   | [Nx](https://nx.dev/) (task orchestration & caching)               |
+| Kategori         | Teknologi                                                          |
+|------------------|--------------------------------------------------------------------|
+| Package Manager  | [pnpm](https://pnpm.io/) (workspaces)                             |
+| Build System     | [Nx](https://nx.dev/) (task orchestration & caching)               |
+| Containerization | Docker Compose (PostgreSQL + API + Platform, dev & production-style)|
+| CI               | GitHub Actions                                                    |
 
 ---
 
@@ -64,11 +75,12 @@ monorepo_gots_starterkit/
 
 Pastikan tools berikut sudah terinstall:
 
-- **Node.js** ≥ 20
-- **pnpm** ≥ 9
-- **Go** ≥ 1.25
-- **PostgreSQL** ≥ 15
+- **Node.js** ≥ 22
+- **pnpm** ≥ 12
+- **Go** ≥ 1.25 (Air terbaru men-download Go 1.26 otomatis jika diperlukan)
+- **PostgreSQL** ≥ 15 — atau gunakan Docker Compose
 - **Git**
+- **Docker** (opsional, untuk menjalankan stack via container)
 
 ---
 
@@ -80,6 +92,12 @@ Pastikan tools berikut sudah terinstall:
 git clone <repository-url>
 cd monorepo_gots_starterkit
 pnpm install
+```
+
+Untuk menjalankan story test pertama kali, install browser Chromium:
+
+```bash
+pnpm --filter platform exec playwright install chromium
 ```
 
 ### 2. Setup Environment
@@ -109,7 +127,7 @@ Buat database PostgreSQL:
 createdb myapp_db
 ```
 
-> Tabel akan otomatis di-migrate oleh GORM saat API pertama kali dijalankan (Auto-Migrate).
+> Tabel akan otomatis di-migrate oleh GORM saat API pertama kali dijalankan (Auto-Migrate). Jika tabel `users` berasal dari skema lama (`name`, `password_hash`), `apps/api/config/migrate.go` akan menyelaraskan data dan kolomnya terlebih dahulu sebelum `AutoMigrate`.
 
 ### 4. Run Development
 
@@ -119,6 +137,8 @@ Jalankan **semua apps** sekaligus:
 pnpm dev
 ```
 
+> Script root mengatur `NX_SOCKET_DIR=/tmp/nx` (menghindari limit panjang socket Unix) dan `nx.json` menonaktifkan TUI Nx (menghindari crash TUI di terminal sempit).
+
 Atau jalankan masing-masing secara terpisah:
 
 ```bash
@@ -127,6 +147,9 @@ pnpm --filter api dev
 
 # Platform saja (port 3000)
 pnpm --filter platform dev
+
+# Storybook (port 6006)
+pnpm --filter platform storybook
 ```
 
 ### 5. Build Production
@@ -134,6 +157,49 @@ pnpm --filter platform dev
 ```bash
 pnpm build
 ```
+
+---
+
+## Testing & Storybook
+
+Platform memakai **Storybook 11 + Vitest browser mode (Playwright Chromium)**: setiap file `*.stories.tsx` sekaligus menjadi test.
+
+```bash
+# Dari apps/platform
+pnpm test                 # story test di Chromium
+pnpm check                # Biome lint + format check
+pnpm exec tsc --noEmit   # typecheck
+pnpm build-storybook      # build Storybook statis
+```
+
+Konvensi story (dipakai agent dan manusia):
+
+- Setiap komponen UI punya `*.stories.tsx` di sebelahnya, satu story per state penting.
+- Komponen berteks wajib punya story teks panjang memakai `src/mocks/long-text.ts` di lebar sempit, dengan `expectNoOverflow` dari `src/test/expect-no-overflow.ts`.
+- Pelanggaran aksesibilitas (`@storybook/addon-a11y`) menggagalkan test — perbaiki komponennya, jangan mematikan aturan.
+
+CI (`.github/workflows/ci.yml`) menjalankan install, `check`, `tsc --noEmit`, install Chromium, `test`, `build`, dan `build-storybook`.
+
+---
+
+## Workflow UI untuk Agent
+
+Alur kerja UI yang dipakai di repo ini (mengacu pada workflow *UI for Agents*):
+
+1. **Cari panduan dulu — Modern Web Guidance**
+   Sebelum menulis atau mengubah UI, agent wajib mencari best practice lewat skill `.agents/skills/modern-web-guidance` (`npx -y modern-web-guidance@latest search "<query>"` lalu `retrieve`). Tujuannya agar tidak memakai pola web yang usang.
+2. **Bangun & uji komponen terisolasi — Storybook**
+   Setiap komponen UI punya `*.stories.tsx` (satu story per state penting, termasuk teks panjang + `expectNoOverflow`). Storybook 11 + Vitest browser test memeriksa tiap state dan pelanggaran aksesibilitas (`addon-a11y`), sehingga komponen teruji di luar halaman penuh.
+3. **Verifikasi di browser asli — Chrome DevTools MCP**
+   Setelah UI berubah, agent membuka halaman lewat Chrome DevTools MCP untuk memeriksa Console, Network, dan tampilan mobile, tanpa user harus menjadi "mata" agent.
+
+Konfigurasi MCP:
+
+- `.mcp.json` — untuk Claude Code.
+- `.zed/settings.json` — untuk Zed (`context_servers.chrome-devtools`).
+- Agent lain: daftarkan server `npx -y chrome-devtools-mcp@latest --no-usage-statistics` di konfigurasi MCP masing-masing.
+
+Butuh Chrome terpasang dan (untuk Chrome DevTools MCP) akses jaringan saat `npx` pertama kali mengunduh paket.
 
 ---
 
@@ -185,6 +251,12 @@ docker compose -f docker-compose.dev.yml down -v                       # dev: ha
 
 `VITE_API_URL` untuk platform dapat di-override lewat `.env` saat build/run. Port host database dapat diubah dengan `DOCKER_DB_PORT`.
 
+Catatan stack dev (`docker-compose.dev.yml`):
+
+- Memakai project Compose dan volume terpisah (`monorepo_gots_starterkit_dev`), jadi tidak mengganggu database stack produksi.
+- Source host di-mount ke `/repo`; dependency disimpan di named volume.
+- API hot reload memakai Air (`golang:1.26-alpine`), platform memakai Vite dev server (`--host 0.0.0.0`).
+
 ---
 
 ## Project Architecture
@@ -195,7 +267,8 @@ docker compose -f docker-compose.dev.yml down -v                       # dev: ha
 apps/api/
 ├── main.go              ← Entry point, route registration, DI wiring
 ├── config/
-│   └── database.go      ← ENV loader, PostgreSQL/GORM connection
+│   ├── database.go      ← ENV loader, PostgreSQL/GORM connection (termasuk DB_PASSWORD)
+│   └── migrate.go       ← Migrasi data skema users lama sebelum AutoMigrate
 ├── model/
 │   ├── model.go         ← Base model (PrimaryKey, BaseModelTimeAt)
 │   └── user.go          ← User entity (GORM model)
@@ -256,12 +329,23 @@ apps/platform/src/
 │   │   ├── AuthContext.tsx     ← Auth state management
 │   │   └── components/        ← Auth-specific components
 │   └── home/
-│       └── components/        ← Home-specific components
+│       └── components/        ← Home-specific components (mis. ProfileCard)
+├── mocks/
+│   └── long-text.ts           ← Teks panjang untuk story anti-overflow
+├── test/
+│   └── expect-no-overflow.ts  ← Helper assertion overflow di story
+├── *.stories.tsx              ← Story + browser test di sebelah tiap komponen
 └── api/
     ├── endpoints/             ← Auto-generated API hooks (Orval)
     ├── model/                 ← Auto-generated API types (Orval)
     └── mutator/
         └── custom-instance.ts ← Axios/fetch custom instance
+```
+
+```
+apps/platform/.storybook/
+├── main.ts             ← Konfigurasi Storybook
+└── preview.ts          ← Decorator/preview + test add-on
 ```
 
 ---
@@ -288,10 +372,13 @@ http://localhost:8080/swagger/index.html
 
 ### Root (Monorepo)
 
-| Command           | Deskripsi                                     |
-|-------------------|-----------------------------------------------|
-| `pnpm dev`        | Jalankan semua apps dalam mode development     |
-| `pnpm build`      | Build semua apps untuk production              |
+| Command             | Deskripsi                                                    |
+|---------------------|--------------------------------------------------------------|
+| `pnpm dev`          | Jalankan semua apps dalam mode development                   |
+| `pnpm build`        | Build semua apps untuk production                            |
+| `pnpm docker:dev`   | Jalankan stack dev (DB + API + Platform) dengan hot reload   |
+| `pnpm docker:up`    | Jalankan stack production-style di background                |
+| `pnpm docker:down`  | Hentikan stack production-style                              |
 
 ### API (`apps/api`)
 
@@ -299,6 +386,8 @@ http://localhost:8080/swagger/index.html
 |------------------------------|----------------------------------------|
 | `pnpm --filter api dev`     | Jalankan API dengan hot-reload (Air)   |
 | `pnpm --filter api build`   | Build binary Go                        |
+
+> API membaca `DB_PASSWORD` dari `.env`/environment dan menyertakannya pada DSN PostgreSQL.
 
 ### Platform (`apps/platform`)
 
@@ -309,7 +398,9 @@ http://localhost:8080/swagger/index.html
 | `pnpm --filter platform lint`     | Jalankan Biome linter                  |
 | `pnpm --filter platform format`   | Format kode dengan Biome               |
 | `pnpm --filter platform storybook`| Storybook (port 6006)                  |
+| `pnpm --filter platform build-storybook` | Build Storybook statis           |
 | `pnpm --filter platform test`     | Story test di Chromium (jalankan `pnpm --filter platform exec playwright install chromium` sekali) |
+| `pnpm --filter platform check`    | Biome check (lint + format)             |
 | `pnpm --filter platform generate:api` | Generate API hooks dari Swagger    |
 
 ---
@@ -362,6 +453,13 @@ docs/
 ```
 
 Lihat [docs/README.md](docs/README.md) untuk panduan lengkap workflow dokumentasi produk (PRD → UX Flow → UI Spec → ERD → API Contract).
+
+Panduan lain:
+
+- [AGENTS.md](AGENTS.md) — aturan dan perintah untuk coding agent.
+- [apps/platform/README.md](apps/platform/README.md) — panduan khusus frontend (testing, Storybook, struktur).
+- `.agents/skills/modern-web-guidance` — skill panduan best-practice web modern.
+- `.mcp.json` — server Chrome DevTools MCP untuk inspeksi UI di browser.
 
 ---
 

@@ -3,18 +3,33 @@
 ## Struktur
 
 - `apps/api`: REST API Go (Echo, GORM, PostgreSQL). Alur: handler → service → repository.
+  - `config/database.go`: koneksi PostgreSQL (termasuk `DB_PASSWORD` pada DSN).
+  - `config/migrate.go`: migrasi data tabel `users` skema lama sebelum `AutoMigrate`.
 - `apps/platform`: React SPA (TanStack Router + Query, Tailwind v4).
   - `src/components/{atoms,molecules}`: komponen UI bersama.
   - `src/features/<nama>`: kode per fitur.
   - `src/api/{endpoints,model}` dan `src/routeTree.gen.ts`: hasil generate, jangan diedit manual.
+- `docker-compose.yml`: stack production-style (DB + API + platform via nginx).
+- `docker-compose.dev.yml`: stack development (hot reload Air + Vite, source di-mount).
 
-## Perintah (dari `apps/platform`)
+## Perintah
+
+Dari root repo:
+
+- `pnpm dev`: jalankan API + platform via Nx (script sudah mengatur `NX_SOCKET_DIR=/tmp/nx`; TUI Nx dinonaktifkan di `nx.json`).
+- `pnpm build`: build semua apps.
+- `pnpm docker:dev`: stack dev dengan hot reload (port default 3000/8080/5433, bisa di-override lewat `DEV_PLATFORM_PORT`, `DEV_API_PORT`, `DOCKER_DB_PORT`).
+- `pnpm docker:up` / `pnpm docker:down`: jalankan/hentikan stack production-style.
+- `pnpm --filter api dev` / `pnpm --filter api build`: API saja.
+
+Dari `apps/platform`:
 
 - `pnpm check`: Biome (lint + format).
 - `pnpm exec tsc --noEmit`: typecheck.
 - `pnpm test`: story test di Chromium (sekali saja: `pnpm exec playwright install chromium`).
 - `pnpm storybook`: Storybook di port 6006.
 - `pnpm build`: build produksi.
+- `pnpm build-storybook`: build Storybook statis.
 - `pnpm generate:api`: generate ulang hook API dari Swagger.
 
 ## Stories
@@ -29,11 +44,19 @@
 
 - **Modern Web Guidance** (`.agents/skills/modern-web-guidance`): cari panduannya sebelum
   menulis atau mengubah UI.
-- **Chrome DevTools MCP** (`.mcp.json`): setelah mengubah UI, buka halamannya
+- **Chrome DevTools MCP** (`.mcp.json` untuk Claude Code, `.zed/settings.json` untuk Zed): setelah mengubah UI, buka halamannya
   (`pnpm dev`, port 3000) dan periksa Console, Network, serta tampilan mobile.
-  Butuh Chrome terpasang. Agent selain Claude Code: daftarkan server yang sama
-  di konfigurasi MCP-nya.
+  Butuh Chrome terpasang. Agent lain: daftarkan server yang sama
+  (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`) di konfigurasi MCP-nya.
+
+## Docker & CI
+
+- Stage `dev` ada di kedua Dockerfile (`apps/api/Dockerfile`, `apps/platform/Dockerfile`); target default tetap stage runtime produksi.
+- Jangan menaruh secret di image/compose; pakai `.env` atau environment.
+- `.github/workflows/ci.yml` menjalankan `check`, `tsc --noEmit`, Chromium story test, `build`, dan `build-storybook` (pnpm 12, Node 22).
 
 ## Sebelum selesai
 
-Jalankan `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test`, dan `pnpm build`.
+Jalankan `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test`, dan `pnpm build`
+(dari `apps/platform`). Jika mengubah Docker, verifikasi `docker compose config`
+dan build/up stack terkait.

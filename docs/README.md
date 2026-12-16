@@ -21,9 +21,11 @@ Dokumentasi ini digunakan dalam konteks **GOTS Monorepo Starter Kit** dengan tec
 
 | Layer    | Stack                                                                 |
 |----------|-----------------------------------------------------------------------|
-| Backend  | Go 1.25, Echo v4, GORM, PostgreSQL, JWT Auth, Swagger (swag)         |
+| Backend  | Go 1.25, Echo v4, GORM, PostgreSQL, JWT Auth, Swagger (swag), Air    |
 | Frontend | React 19, TanStack Router (file-based), TanStack Query, Tailwind v4  |
+| Testing  | Storybook 11, Vitest 4 (browser mode), Playwright Chromium, addon-a11y|
 | Tooling  | Vite 8, Biome (linter/formatter), Orval (API codegen), Nx, pnpm      |
+| Delivery | Docker Compose (dev & production-style), GitHub Actions CI           |
 
 Sesuaikan template di bawah dengan tech stack di atas saat menulis dokumentasi.
 
@@ -632,6 +634,9 @@ Response `201 Created`:
 | **Backend**    | Go 1.25 · Echo v4 · GORM · PostgreSQL · JWT · Swagger · Air  |
 | **Frontend**   | React 19 · TanStack Router · TanStack Query · Vite 8         |
 | **Styling**    | Tailwind CSS v4 · Lucide React                                |
+| **Testing**    | Storybook 11 · Vitest 4 · Playwright Chromium · addon-a11y    |
 | **Linting**    | Biome (format + lint)                                         |
 | **API Codegen**| Orval (Swagger → React Query hooks)                           |
 | **Monorepo**   | pnpm workspaces · Nx                                          |
+| **Container**  | Docker Compose (stack dev & production-style)                 |
+| **CI**         | GitHub Actions (`.github/workflows/ci.yml`)                   |
