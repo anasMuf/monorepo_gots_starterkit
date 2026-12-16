@@ -16,5 +16,8 @@
       "cache": true
     }
   },
-  "analytics": true
+  "analytics": true,
+  "tui": {
+    "enabled": false
+  }
 }
