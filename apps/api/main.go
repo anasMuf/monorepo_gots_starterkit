@@ -21,11 +21,11 @@ package main
 
 import (
 	"api/config"
+	_ "api/docs"
 	"api/handler"
 	"api/middleware"
 	"api/model"
 	"api/repository"
-	_ "api/docs"
 	"api/service"
 	"api/utility"
 	"os"
@@ -39,6 +39,10 @@ import (
 func main() {
 	config.LoadEnv()
 	db := config.DBInit()
+
+	if err := config.MigrateLegacyUsers(db); err != nil {
+		panic("Gagal migrasi data users lama: " + err.Error())
+	}
 
 	if err := db.AutoMigrate(
 		&model.User{},
