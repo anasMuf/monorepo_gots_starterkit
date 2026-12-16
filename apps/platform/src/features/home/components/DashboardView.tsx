@@ -1,4 +1,5 @@
 import { useAuth } from "../../auth/AuthContext";
+import { ProfileCard } from "./ProfileCard";
 
 export function DashboardView() {
 	const { user } = useAuth();
@@ -13,40 +14,7 @@ export function DashboardView() {
 			</p>
 
 			<div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{/* Profile Card */}
-				<div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-900/5">
-					<div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
-						<h3 className="text-sm font-medium text-gray-900">Profile</h3>
-					</div>
-					<dl className="divide-y divide-gray-100 px-4">
-						<div className="flex justify-between py-3 text-sm">
-							<dt className="text-gray-500">Username</dt>
-							<dd className="font-medium text-gray-900">{user?.username}</dd>
-						</div>
-						<div className="flex justify-between py-3 text-sm">
-							<dt className="text-gray-500">Email</dt>
-							<dd className="font-medium text-gray-900">{user?.email}</dd>
-						</div>
-						<div className="flex justify-between py-3 text-sm">
-							<dt className="text-gray-500">Phone</dt>
-							<dd className="font-medium text-gray-900">{user?.phone}</dd>
-						</div>
-						<div className="flex justify-between py-3 text-sm">
-							<dt className="text-gray-500">Role</dt>
-							<dd>
-								<span className="inline-flex items-center rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-700/10 ring-inset">
-									{user?.role}
-								</span>
-							</dd>
-						</div>
-						<div className="flex justify-between py-3 text-sm">
-							<dt className="text-gray-500">Address</dt>
-							<dd className="font-medium text-gray-900 text-right max-w-[200px]">
-								{user?.address}
-							</dd>
-						</div>
-					</dl>
-				</div>
+				{user && <ProfileCard user={user} />}
 
 				{/* Deposit Card */}
 				<div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-900/5">

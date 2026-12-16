@@ -25,6 +25,15 @@
   `expectNoOverflow` dari `src/test/expect-no-overflow.ts`.
 - Pelanggaran aksesibilitas menggagalkan test. Perbaiki komponennya, jangan matikan aturannya.
 
+## Alat bantu UI
+
+- **Modern Web Guidance** (`.agents/skills/modern-web-guidance`): cari panduannya sebelum
+  menulis atau mengubah UI.
+- **Chrome DevTools MCP** (`.mcp.json`): setelah mengubah UI, buka halamannya
+  (`pnpm dev`, port 3000) dan periksa Console, Network, serta tampilan mobile.
+  Butuh Chrome terpasang. Agent selain Claude Code: daftarkan server yang sama
+  di konfigurasi MCP-nya.
+
 ## Sebelum selesai
 
 Jalankan `pnpm check`, `pnpm exec tsc --noEmit`, `pnpm test`, dan `pnpm build`.
