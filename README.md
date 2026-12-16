@@ -137,6 +137,32 @@ pnpm build
 
 ---
 
+## Docker
+
+Jalankan seluruh stack (PostgreSQL, API, dan Platform) dengan Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Setelah jalan:
+
+- Platform: http://localhost:3000
+- API: http://localhost:8080
+- Swagger: http://localhost:8080/swagger/index.html
+- PostgreSQL: `localhost:5433` (user/password/database dari `.env`, default `postgres`/`postgres`/`myapp_db`)
+
+Perintah lain:
+
+```bash
+docker compose down       # hentikan stack
+docker compose down -v    # hentikan stack dan hapus volume database
+```
+
+`VITE_API_URL` untuk platform dapat di-override lewat `.env` saat build image. Port host database dapat diubah dengan `DOCKER_DB_PORT`.
+
+---
+
 ## Project Architecture
 
 ### Backend — Clean Architecture
